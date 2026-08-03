@@ -1,0 +1,22 @@
+{
+  "name": "crafthost-single-backend",
+  "version": "1.0.0",
+  "description": "CraftHost Single-Node — All-in-one Minecraft hosting panel (single VM, single Docker container)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3",
+    "minecraft-server-util": "^5.4.4",
+    "multer": "^2.1.1",
+    "pidusage": "^4.0.1",
+    "socket.io": "^4.8.3"
+  }
+}

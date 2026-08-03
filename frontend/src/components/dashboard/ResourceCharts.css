@@ -1,0 +1,80 @@
+/* ---------- Resource Charts ---------- */
+.resource-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-xl);
+}
+
+.chart-card {
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-xl);
+  gap: var(--space-md);
+}
+
+.chart-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.chart-title h3 {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.chart-current {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-primary);
+}
+
+.chart-container {
+  height: 250px;
+  width: 100%;
+}
+
+.chart-tooltip {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-primary);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.tooltip-time {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  margin-bottom: 2px;
+}
+
+.tooltip-value {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 768px) {
+  .resource-charts {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* visual refresh */
+.resource-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.chart-card{padding:1.15rem}.chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem}.chart-title{display:flex;align-items:center;gap:.45rem}.chart-title h3{margin:0;font-size:.82rem}.chart-current{color:var(--accent-primary);font:500 .78rem var(--font-mono)}.chart-container{height:250px}@media(max-width:760px){.resource-charts{grid-template-columns:1fr}}
+
