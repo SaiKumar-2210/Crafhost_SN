@@ -3,16 +3,33 @@ import Sidebar from '../components/layout/Sidebar'
 import StatsGrid from '../components/dashboard/StatsGrid'
 import ServerCard from '../components/dashboard/ServerCard'
 import BackupsSection from '../components/dashboard/BackupsSection'
-import { Search, Bell, Plus } from 'lucide-react'
+import { Search, Bell, Power } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import './Dashboard.css'
 
 export default function Dashboard() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { user, servers } = useApp()
+  const { user, servers, instanceInfo, stopInstance } = useApp()
   
   const showBackups = location.hash === '#backups'
+
+  const handleStopInstance = async () => {
+    const ok = window.confirm(
+      'Stop the AWS instance?\n\n' +
+      '• Panel and all Minecraft servers go offline\n' +
+      '• No compute charges while stopped (EBS disk still bills a little)\n' +
+      '• Start again from AWS Console → EC2 → Instances → Start\n' +
+      '• Public IP may change — panel shows the new one after restart'
+    )
+    if (!ok) return
+    const res = await stopInstance()
+    if (res.error) {
+      alert(res.error)
+      return
+    }
+    alert(res.message || 'Instance stopping… panel will go offline shortly.')
+  }
 
   return (
     <div className="dashboard-layout">
@@ -26,6 +43,17 @@ export default function Dashboard() {
           </div>
           
           <div className="header-actions">
+            {instanceInfo?.isAws && (
+              <button
+                type="button"
+                className="btn-stop-instance"
+                title="Stop AWS instance (stops billing)"
+                onClick={handleStopInstance}
+              >
+                <Power size={16} />
+                <span>Stop Instance</span>
+              </button>
+            )}
             <button className="btn-icon notification-btn">
               <Bell size={20} />
               <span className="notification-dot"></span>

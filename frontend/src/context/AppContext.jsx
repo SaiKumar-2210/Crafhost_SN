@@ -52,6 +52,7 @@ export function AppProvider({ children }) {
 
   // --- Servers State ---
   const [servers, setServers] = useState([])
+  const [instanceInfo, setInstanceInfo] = useState(null)
   const socketRef = useRef(null)
   const serversRef = useRef([])
 
@@ -86,6 +87,18 @@ export function AppProvider({ children }) {
     const interval = setInterval(fetchServers, 5000)
     return () => clearInterval(interval)
   }, [user])
+
+  // Detect AWS EC2 so dashboard can show "Stop Instance" button
+  useEffect(() => {
+    if (!user) {
+      setInstanceInfo(null)
+      return
+    }
+    fetch(`${API_BASE}/system/instance`, { headers: getAuthHeaders() })
+      .then(r => r.json())
+      .then(setInstanceInfo)
+      .catch(() => setInstanceInfo({ isAws: false }))
+  }, [user, getAuthHeaders])
 
   // --- Global Socket.IO for real-time status updates ---
   useEffect(() => {
@@ -200,6 +213,20 @@ export function AppProvider({ children }) {
     }
   }
 
+  const stopInstance = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/system/stop-instance`, {
+        method: 'POST',
+        headers: getAuthHeaders()
+      })
+      const data = await res.json()
+      if (!res.ok) return { error: data.error || 'Failed to stop instance' }
+      return data
+    } catch {
+      return { error: 'Network failed' }
+    }
+  }
+
   const toggleServerStatus = async (id, targetStatus) => {
     setServers(prev => prev.map(s => {
       if (s.id === id) {
@@ -237,6 +264,7 @@ export function AppProvider({ children }) {
     <AppContext.Provider value={{ 
       user, loading, login, logout,
       servers, deployServer, toggleServerStatus, deleteServer, getJobStatus,
+      instanceInfo, stopInstance,
       getAuthHeaders, API_BASE
     }}>
       {children}

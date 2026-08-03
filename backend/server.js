@@ -162,12 +162,42 @@ async function ensureServerJar(versionType, versionNumber) {
 }
 
 // --- System: single "region" (this machine) ---
+const { detectAws, getAwsInfo, stopThisInstance } = require('./aws');
+
 app.get('/api/system/aws-regions', protect, (req, res) => {
   res.json({
     regions: [
       { value: 'local', label: 'This Server', city: 'Local Node', country: '🖥️', group: 'Available' }
     ]
   });
+});
+
+// --- System: AWS instance info + self-stop (stops EC2 billing) ---
+app.get('/api/system/instance', protect, (req, res) => {
+  const info = getAwsInfo();
+  res.json(info ? { isAws: true, instanceId: info.instanceId, region: info.region } : { isAws: false });
+});
+
+app.post('/api/system/stop-instance', protect, async (req, res) => {
+  const info = getAwsInfo();
+  if (!info) return res.status(400).json({ error: 'Not running on AWS EC2' });
+  try {
+    // Gracefully stop Minecraft servers first (worlds get saved),
+    // then EC2 stop sends ACPI shutdown which SIGTERMs this process too.
+    for (const id of Object.keys(runningProcesses)) {
+      try { runningProcesses[id].kill('SIGTERM'); } catch { /* ignore */ }
+    }
+    await stopThisInstance();
+    res.json({
+      success: true,
+      message: 'AWS instance is stopping. Panel and game servers go offline now. Start the instance again from the AWS Console — everything resumes automatically (IP may change; panel shows the new one).'
+    });
+  } catch (e) {
+    console.error('[System] Stop instance failed:', e.message);
+    res.status(500).json({
+      error: `Failed to stop instance: ${e.message}. Attach an IAM role with ec2:StopInstances to this instance.`
+    });
+  }
 });
 
 // --- Servers ---
@@ -783,8 +813,10 @@ function shutdown(signal) {
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 
-resolvePublicIp().finally(() => {
-  server.listen(PORT, () => {
-    console.log(`CraftHost Single-Node running on port ${PORT}`);
+resolvePublicIp()
+  .finally(() => detectAws())
+  .finally(() => {
+    server.listen(PORT, () => {
+      console.log(`CraftHost Single-Node running on port ${PORT}`);
+    });
   });
-});
