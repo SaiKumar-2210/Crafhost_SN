@@ -129,8 +129,8 @@ async function downloadFile(url, dest) {
 async function ensureServerJar(versionType, versionNumber) {
   // Java 21 runtime: force modern Paper for compatibility
   if (versionNumber === '1.16.5' || versionNumber === '1.20.4' || versionNumber === '1.21.4' || !versionNumber) {
-    console.log('[System] Intercepted old request. Forcing 1.21.11 for Java 21 standard.');
-    versionNumber = '1.21.11';
+    console.log('[System] Intercepted old request. Forcing 26.4.1 for Java 21 standard.');
+    versionNumber = '26.4.1';
   }
 
   versionType = 'Paper';
@@ -229,7 +229,7 @@ app.get('/api/servers', protect, (req, res) => {
 });
 
 app.post('/api/servers/deploy', protect, async (req, res) => {
-  const { name, versionType = 'Paper', versionNumber = '1.21.11' } = req.body;
+  const { name, versionType = 'Paper', versionNumber = '26.4.1' } = req.body;
   const id = `srv-${Date.now()}`;
   const serverPath = path.join(SERVERS_DIR, id);
 
