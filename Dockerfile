@@ -16,7 +16,7 @@ COPY backend/package.json ./
 RUN npm install --omit=dev
 
 # ---- Stage 3: Runtime (Java 21 + Node 20) ----
-FROM eclipse-temurin:21-jre-jammy
+FROM eclipse-temurin:25-jre
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends curl ca-certificates \
